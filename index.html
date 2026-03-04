@@ -8,38 +8,42 @@
       name="description"
       content="Smashed Pumpkin is a GNOME-style management app for Pumpkin Minecraft servers."
     />
+    <link rel="icon" type="image/svg+xml" href="images/smashed-pumpkin-icon.svg" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="page-shell">
       <header class="window-bar">
         <div class="window-title">
-          <span class="app-dot" aria-hidden="true"></span>
+          <img class="app-icon" src="images/smashed-pumpkin-icon.svg" alt="Smashed Pumpkin icon" />
           <strong>Smashed Pumpkin</strong>
         </div>
         <nav class="top-nav" aria-label="Primary">
           <a href="#downloads">Downloads</a>
           <a href="#features">Features</a>
-          <a href="#install">Install</a>
+          <a href="#pumpkin">Pumpkin</a>
           <a href="https://github.com/Rotstein007/smashed-pumpkin" target="_blank" rel="noreferrer">GitHub</a>
         </nav>
       </header>
 
       <main>
         <section class="hero">
-          <p class="kicker">GNOME + Pumpkin</p>
-          <h1>Manage Pumpkin servers with a GTK4/libadwaita experience.</h1>
-          <p class="hero-copy">
-            Smashed Pumpkin is a desktop control center for Pumpkin Minecraft servers: cleaner operations,
-            clearer visibility, and faster multi-server administration.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-accent" href="#downloads">Get Downloads</a>
-            <a class="btn" href="https://github.com/Rotstein007/smashed-pumpkin/releases" target="_blank" rel="noreferrer">All Releases</a>
+          <div class="hero-main">
+            <p class="kicker">GTK4 + Libadwaita</p>
+            <h1>A GNOME-style control center for Pumpkin Minecraft servers.</h1>
+            <p class="hero-copy">
+              Smashed Pumpkin focuses on practical server administration: cleaner operations,
+              better visibility, and fast workflows for single servers or full server networks.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-accent" href="#downloads">Get Downloads</a>
+              <a class="btn" href="https://github.com/Rotstein007/smashed-pumpkin/releases" target="_blank" rel="noreferrer">All Releases</a>
+            </div>
+            <div class="release-strip" id="release-strip" role="status" aria-live="polite">
+              <span class="status-pill">Loading latest release...</span>
+            </div>
           </div>
-          <div class="release-strip" id="release-strip" role="status" aria-live="polite">
-            <span class="status-pill">Loading latest release...</span>
-          </div>
+          <img class="hero-pumpkin" src="images/pumpkin.svg" alt="Pumpkin logo" />
         </section>
 
         <section id="downloads" class="card-section">
@@ -109,39 +113,20 @@
               <h3>Player Operations</h3>
               <p>Player overview with moderation actions and persistent metadata across sessions.</p>
             </article>
-            <article>
-              <h3>Update Management</h3>
-              <p>Automatic update checks with controlled release publishing and clear status feedback.</p>
-            </article>
-            <article>
-              <h3>GNOME-native UI</h3>
-              <p>GTK4/libadwaita visual language with a practical desktop-first administration layout.</p>
-            </article>
           </div>
         </section>
 
-        <section id="install" class="card-section">
+        <section id="pumpkin" class="card-section pumpkin-card">
           <div class="section-head">
-            <h2>Install Notes</h2>
-            <p>Quick guidance per platform.</p>
+            <h2>Pumpkin Project</h2>
+            <p>Smashed Pumpkin is built around Pumpkin and complements its server ecosystem.</p>
           </div>
-
-          <div class="install-grid">
-            <article>
-              <h3>Linux (Flatpak)</h3>
-              <p>Download the `.flatpak` file, then install via:</p>
-              <pre><code>flatpak install --user ./SmashedPumpkin-x86_64.flatpak</code></pre>
-            </article>
-
-            <article>
-              <h3>Windows (MSI)</h3>
-              <p>Use the MSI installer directly, or install later via Winget once published.</p>
-            </article>
-
-            <article>
-              <h3>macOS (.app.zip)</h3>
-              <p>Unzip, move <code>Smashed Pumpkin.app</code> to Applications, then launch normally.</p>
-            </article>
+          <div class="pumpkin-actions">
+            <img class="pumpkin-logo" src="images/pumpkin.svg" alt="Pumpkin" />
+            <div class="pumpkin-actions-buttons">
+              <a class="btn" href="https://pumpkinmc.org/" target="_blank" rel="noreferrer">Open Pumpkin Website</a>
+              <a class="btn btn-sponsor" href="https://github.com/sponsors/Snowiiii" target="_blank" rel="noreferrer">Sponsor Alex</a>
+            </div>
           </div>
         </section>
       </main>
@@ -153,7 +138,7 @@
         <div class="footer-links">
           <a href="https://github.com/Rotstein007/smashed-pumpkin" target="_blank" rel="noreferrer">Source</a>
           <a href="https://github.com/Rotstein007/smashed-pumpkin/issues" target="_blank" rel="noreferrer">Issues</a>
-          <a href="https://github.com/sponsors/Snowiiii" target="_blank" rel="noreferrer">Sponsor Pumpkin</a>
+          <a href="https://pumpkinmc.org/" target="_blank" rel="noreferrer">Pumpkin Website</a>
         </div>
       </footer>
     </div>
