@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About Smashed Pumpkin</title>
+    <meta
+      name="description"
+      content="About Smashed Pumpkin, the Pumpkin ecosystem, and the maintainer behind the project."
+    />
+    <script>
+      (() => {
+        try {
+          const theme = localStorage.getItem("smashed-pumpkin-theme");
+          document.documentElement.dataset.theme = theme === "light" || theme === "dark" ? theme : "dark";
+        } catch (_error) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="images/pumpkin.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="window-bar">
+        <a class="window-title" href="index.html" aria-label="Smashed Pumpkin home">
+          <img class="app-icon" src="images/pumpkin.svg" alt="Pumpkin logo" />
+          <strong>Smashed Pumpkin</strong>
+        </a>
+
+        <nav class="top-nav" aria-label="Primary">
+          <a href="index.html">Home</a>
+          <a href="downloads.html">Downloads</a>
+          <a href="features.html">Features</a>
+          <a class="active" href="about.html" aria-current="page">About</a>
+          <a href="https://github.com/Rotstein007/smashed-pumpkin" target="_blank" rel="noreferrer">GitHub <span class="ext-indicator" aria-hidden="true">↗</span></a>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to White Mode" title="Switch theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-main">
+            <p class="kicker">About</p>
+            <h1>Smashed Pumpkin and the people around it.</h1>
+            <p class="hero-copy">
+              Smashed Pumpkin is an independent app around the Pumpkin ecosystem and is developed
+              to make server administration simpler and faster.
+            </p>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2>Project Context</h2>
+          </div>
+          <ul class="feature-list feature-list-compact">
+            <li>
+              <h3>Smashed Pumpkin</h3>
+              <p>A dedicated management app for Pumpkin servers with an operations-first interface.</p>
+            </li>
+            <li>
+              <h3>Pumpkin</h3>
+              <p>High-performance Minecraft server software written in Rust.</p>
+              <div class="inline-actions">
+                <a class="btn" href="https://pumpkinmc.org/" target="_blank" rel="noreferrer">Pumpkin Website</a>
+                <a class="btn btn-sponsor" href="https://github.com/sponsors/Snowiiii" target="_blank" rel="noreferrer">Sponsor Alex</a>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section-block no-divider">
+          <div class="section-head">
+            <h2>About Me</h2>
+          </div>
+          <p class="plain-copy">
+            I am <strong>Rotstein</strong> and I maintain Smashed Pumpkin. The focus is to deliver a clean,
+            reliable workflow for serious Minecraft server administration.
+            More at <a href="https://rotstein.dev/" target="_blank" rel="noreferrer">rotstein.dev</a>.
+          </p>
+        </section>
+      </main>
+
+      <footer class="site-footer minimal-footer">
+        <p>
+          Website license:
+          <a href="LICENSE" target="_blank" rel="noreferrer">GPL-3.0-or-later</a>
+          · by <a href="https://rotstein.dev/" target="_blank" rel="noreferrer">rotstein.dev</a>
+        </p>
+        <a
+          class="footer-github"
+          href="https://github.com/Rotstein007/smashed-pumpkin/tree/master/smashed-website"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Website source code on GitHub"
+          title="Website source code"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.1 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.09.16 1.9.08 2.1.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+        </a>
+      </footer>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

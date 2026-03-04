@@ -1,130 +1,152 @@
-const REPO_OWNER = "Rotstein007";
-const REPO_NAME = "smashed-pumpkin";
-const RELEASE_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
-const RELEASES_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`;
+const THEME_STORAGE_KEY = "smashed-pumpkin-theme";
 
-const assetMap = [
-  {
-    id: "dl-flatpak-x64",
-    sizeId: "size-flatpak-x64",
-    assetName: "SmashedPumpkin-x86_64.flatpak",
-    label: "Download .flatpak",
-  },
-  {
-    id: "dl-flatpak-arm64",
-    sizeId: "size-flatpak-arm64",
-    assetName: "SmashedPumpkin-aarch64.flatpak",
-    label: "Download .flatpak",
-  },
-  {
-    id: "dl-windows-msi",
-    sizeId: "size-windows-msi",
-    assetName: "smashed-pumpkin-windows-x64.msi",
-    label: "Download .msi",
-  },
-  {
-    id: "dl-macos-x64",
-    sizeId: "size-macos-x64",
-    assetName: "smashed-pumpkin-macos-x64.app.zip",
-    label: "Download .app.zip",
-  },
-  {
-    id: "dl-macos-arm64",
-    sizeId: "size-macos-arm64",
-    assetName: "smashed-pumpkin-macos-arm64.app.zip",
-    label: "Download .app.zip",
-  },
-];
+function applyTheme(theme) {
+  const root = document.documentElement;
+  const nextTheme = theme === "light" ? "light" : "dark";
+  root.dataset.theme = nextTheme;
 
-function bytesToHuman(bytes) {
-  if (!Number.isFinite(bytes) || bytes <= 0) {
-    return "size unknown";
+  const toggle = document.getElementById("theme-toggle");
+  if (toggle) {
+    const lightMode = nextTheme === "light";
+    toggle.setAttribute("aria-label", lightMode ? "Switch to Dark Mode" : "Switch to White Mode");
+    toggle.setAttribute("title", lightMode ? "Switch to Dark Mode" : "Switch to White Mode");
+    toggle.setAttribute("aria-pressed", lightMode ? "true" : "false");
   }
-  const units = ["B", "KB", "MB", "GB"];
-  let value = bytes;
-  let idx = 0;
-  while (value >= 1024 && idx < units.length - 1) {
-    value /= 1024;
-    idx += 1;
+}
+
+function setupThemeToggle() {
+  let storedTheme = "dark";
+  try {
+    const persisted = localStorage.getItem(THEME_STORAGE_KEY);
+    if (persisted === "light" || persisted === "dark") {
+      storedTheme = persisted;
+    }
+  } catch (error) {
+    console.warn("Theme preference could not be read", error);
   }
-  return `${value.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
-}
 
-function setButtonDisabled(button, text) {
-  button.textContent = text;
-  button.setAttribute("aria-disabled", "true");
-  button.href = "#";
-}
+  applyTheme(storedTheme);
 
-function setButtonEnabled(button, href, text) {
-  button.textContent = text;
-  button.setAttribute("aria-disabled", "false");
-  button.href = href;
-  button.target = "_blank";
-  button.rel = "noreferrer";
-}
-
-function setReleaseStatus(message, ok = false) {
-  const strip = document.getElementById("release-strip");
-  if (!strip) {
+  const toggle = document.getElementById("theme-toggle");
+  if (!toggle) {
     return;
   }
-  const cls = ok ? "status-pill ok" : "status-pill";
-  strip.innerHTML = `<span class="${cls}">${message}</span>`;
-}
 
-function updateAssets(assets) {
-  assetMap.forEach((item) => {
-    const button = document.getElementById(item.id);
-    const size = document.getElementById(item.sizeId);
-    if (!button || !size) {
-      return;
+  toggle.addEventListener("click", () => {
+    const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    const nextTheme = current === "dark" ? "light" : "dark";
+    applyTheme(nextTheme);
+
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch (error) {
+      console.warn("Theme preference could not be saved", error);
     }
-
-    const asset = assets.find((a) => a.name === item.assetName);
-    if (!asset) {
-      setButtonDisabled(button, "Coming soon");
-      size.textContent = "Not attached in latest release";
-      return;
-    }
-
-    setButtonEnabled(button, asset.browser_download_url, item.label);
-    size.textContent = `${asset.name} · ${bytesToHuman(asset.size)}`;
   });
 }
 
-async function loadLatestRelease() {
-  try {
-    const response = await fetch(RELEASE_API_URL, {
-      headers: { Accept: "application/vnd.github+json" },
-    });
-
-    if (!response.ok) {
-      throw new Error(`GitHub API returned ${response.status}`);
-    }
-
-    const release = await response.json();
-    const version = release.tag_name || "unknown";
-    const date = release.published_at
-      ? new Date(release.published_at).toLocaleDateString()
-      : "unknown date";
-
-    setReleaseStatus(`Latest release: ${version} · published ${date}`, true);
-    updateAssets(Array.isArray(release.assets) ? release.assets : []);
-  } catch (error) {
-    console.error("Failed to load release data", error);
-    setReleaseStatus("Could not load latest release. Open GitHub releases directly.");
-
-    assetMap.forEach((item) => {
-      const button = document.getElementById(item.id);
-      const size = document.getElementById(item.sizeId);
-      if (!button || !size) {
-        return;
-      }
-      setButtonEnabled(button, RELEASES_URL, "Open releases");
-      size.textContent = "Fallback link to GitHub Releases";
-    });
+function setupHeaderScrollEffect() {
+  const header = document.querySelector(".window-bar");
+  if (!header) {
+    return;
   }
+
+  let previousState = false;
+  const update = () => {
+    const nextState = window.scrollY > 14;
+    if (nextState !== previousState) {
+      header.classList.toggle("scrolled", nextState);
+      previousState = nextState;
+    }
+  };
+
+  update();
+  window.addEventListener("scroll", update, { passive: true });
 }
 
-loadLatestRelease();
+function setupRevealAnimation() {
+  const targets = Array.from(document.querySelectorAll("main > section"));
+  if (targets.length === 0) {
+    return;
+  }
+
+  targets.forEach((element, index) => {
+    element.classList.add("reveal");
+    element.style.setProperty("--reveal-delay", `${Math.min(index * 80, 360)}ms`);
+  });
+
+  if (!("IntersectionObserver" in window)) {
+    targets.forEach((element) => element.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) {
+          return;
+        }
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.14 }
+  );
+
+  targets.forEach((element) => observer.observe(element));
+}
+
+async function writeToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const helper = document.createElement("textarea");
+  helper.value = text;
+  helper.setAttribute("readonly", "true");
+  helper.style.position = "fixed";
+  helper.style.left = "-9999px";
+  document.body.appendChild(helper);
+  helper.select();
+  document.execCommand("copy");
+  document.body.removeChild(helper);
+}
+
+function setupCommandCopyButtons() {
+  const copyButtons = Array.from(document.querySelectorAll(".copy-btn"));
+  if (copyButtons.length === 0) {
+    return;
+  }
+
+  copyButtons.forEach((button) => {
+    const initialText = button.textContent.trim() || "Copy";
+
+    button.addEventListener("click", async () => {
+      const targetId = button.dataset.copyTarget || "";
+      const source = targetId ? document.getElementById(targetId) : null;
+      const content = source ? source.textContent.trim() : "";
+      if (!content) {
+        return;
+      }
+
+      try {
+        await writeToClipboard(content);
+        button.textContent = "Copied";
+        button.classList.add("copied");
+
+        window.setTimeout(() => {
+          button.textContent = initialText;
+          button.classList.remove("copied");
+        }, 1200);
+      } catch (error) {
+        console.error("Failed to copy command", error);
+      }
+    });
+  });
+}
+
+setupThemeToggle();
+setupHeaderScrollEffect();
+setupRevealAnimation();
+setupCommandCopyButtons();
