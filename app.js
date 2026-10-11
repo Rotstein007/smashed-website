@@ -1,152 +1,80 @@
-const THEME_STORAGE_KEY = "smashed-pumpkin-theme";
+const themeKey = "smashed-pumpkin-theme";
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+let preference = null;
 
-function applyTheme(theme) {
-  const root = document.documentElement;
-  const nextTheme = theme === "light" ? "light" : "dark";
-  root.dataset.theme = nextTheme;
+try {
+  const stored = localStorage.getItem(themeKey);
+  if (stored === "light" || stored === "dark") preference = stored;
+} catch {
+  // System appearance still works when storage is unavailable.
+}
 
+function applyAppearance() {
+  const dark = preference ? preference === "dark" : systemTheme.matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
   const toggle = document.getElementById("theme-toggle");
   if (toggle) {
-    const lightMode = nextTheme === "light";
-    toggle.setAttribute("aria-label", lightMode ? "Switch to Dark Mode" : "Switch to White Mode");
-    toggle.setAttribute("title", lightMode ? "Switch to Dark Mode" : "Switch to White Mode");
-    toggle.setAttribute("aria-pressed", lightMode ? "true" : "false");
+    toggle.hidden = false;
+    toggle.setAttribute("aria-pressed", String(dark));
+    toggle.title = dark ? "Use light appearance" : "Use dark appearance";
   }
 }
 
-function setupThemeToggle() {
-  let storedTheme = "dark";
-  try {
-    const persisted = localStorage.getItem(THEME_STORAGE_KEY);
-    if (persisted === "light" || persisted === "dark") {
-      storedTheme = persisted;
-    }
-  } catch (error) {
-    console.warn("Theme preference could not be read", error);
-  }
+applyAppearance();
+systemTheme.addEventListener("change", applyAppearance);
 
-  applyTheme(storedTheme);
-
-  const toggle = document.getElementById("theme-toggle");
-  if (!toggle) {
-    return;
-  }
-
-  toggle.addEventListener("click", () => {
-    const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-    const nextTheme = current === "dark" ? "light" : "dark";
-    applyTheme(nextTheme);
-
+document.addEventListener("DOMContentLoaded", () => {
+  applyAppearance();
+  document.getElementById("theme-toggle")?.addEventListener("click", () => {
+    preference = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-    } catch (error) {
-      console.warn("Theme preference could not be saved", error);
+      localStorage.setItem(themeKey, preference);
+    } catch {
+      // The preference remains effective for this page.
     }
-  });
-}
-
-function setupHeaderScrollEffect() {
-  const header = document.querySelector(".window-bar");
-  if (!header) {
-    return;
-  }
-
-  let previousState = false;
-  const update = () => {
-    const nextState = window.scrollY > 14;
-    if (nextState !== previousState) {
-      header.classList.toggle("scrolled", nextState);
-      previousState = nextState;
-    }
-  };
-
-  update();
-  window.addEventListener("scroll", update, { passive: true });
-}
-
-function setupRevealAnimation() {
-  const targets = Array.from(document.querySelectorAll("main > section"));
-  if (targets.length === 0) {
-    return;
-  }
-
-  targets.forEach((element, index) => {
-    element.classList.add("reveal");
-    element.style.setProperty("--reveal-delay", `${Math.min(index * 80, 360)}ms`);
+    applyAppearance();
   });
 
-  if (!("IntersectionObserver" in window)) {
-    targets.forEach((element) => element.classList.add("is-visible"));
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) {
-          return;
-        }
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
+  const controls = document.querySelector(".gallery-controls");
+  if (controls) {
+    const buttons = [...controls.querySelectorAll("[data-view]")];
+    const views = [...document.querySelectorAll("[data-screenshot]")];
+    function select(view, announce = true) {
+      buttons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.view === view));
       });
-    },
-    { threshold: 0.14 }
-  );
-
-  targets.forEach((element) => observer.observe(element));
-}
-
-async function writeToClipboard(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-
-  const helper = document.createElement("textarea");
-  helper.value = text;
-  helper.setAttribute("readonly", "true");
-  helper.style.position = "fixed";
-  helper.style.left = "-9999px";
-  document.body.appendChild(helper);
-  helper.select();
-  document.execCommand("copy");
-  document.body.removeChild(helper);
-}
-
-function setupCommandCopyButtons() {
-  const copyButtons = Array.from(document.querySelectorAll(".copy-btn"));
-  if (copyButtons.length === 0) {
-    return;
-  }
-
-  copyButtons.forEach((button) => {
-    const initialText = button.textContent.trim() || "Copy";
-
-    button.addEventListener("click", async () => {
-      const targetId = button.dataset.copyTarget || "";
-      const source = targetId ? document.getElementById(targetId) : null;
-      const content = source ? source.textContent.trim() : "";
-      if (!content) {
-        return;
+      views.forEach((figure) => {
+        figure.hidden = figure.id !== `view-${view}`;
+      });
+      if (announce) {
+        const active = buttons.find((button) => button.dataset.view === view);
+        document.getElementById("gallery-status").textContent = `${active.textContent} screenshot`;
       }
+    }
+    controls.hidden = false;
+    select(buttons[0].dataset.view, false);
+    buttons.forEach((button) => button.addEventListener("click", () => select(button.dataset.view)));
+  }
 
+  if (!navigator.clipboard?.writeText || !window.isSecureContext) return;
+  document.querySelectorAll("[data-copy-target]").forEach((button) => {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const command = document.getElementById(button.dataset.copyTarget);
+      if (!command || button.disabled) return;
+      button.disabled = true;
       try {
-        await writeToClipboard(content);
+        await navigator.clipboard.writeText(command.textContent);
+        document.getElementById("copy-status").textContent = "Install command copied";
         button.textContent = "Copied";
-        button.classList.add("copied");
-
+      } catch {
+        document.getElementById("copy-status").textContent = "Could not copy the command. Select the text to copy it manually.";
+      } finally {
         window.setTimeout(() => {
-          button.textContent = initialText;
-          button.classList.remove("copied");
-        }, 1200);
-      } catch (error) {
-        console.error("Failed to copy command", error);
+          button.textContent = "Copy";
+          button.disabled = false;
+        }, 1500);
       }
     });
   });
-}
-
-setupThemeToggle();
-setupHeaderScrollEffect();
-setupRevealAnimation();
-setupCommandCopyButtons();
+});

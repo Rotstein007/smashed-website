@@ -1,51 +1,30 @@
 # Smashed Pumpkin Website
 
-Official website for Smashed Pumpkin (downloads, features, and project info).
+The website for [Smashed Pumpkin](https://github.com/Rotstein007/smashed-pumpkin),
+a Linux app for managing Pumpkin Minecraft servers.
 
-## Tech
+Live at [smashed-pumpkin.rotstein.dev](https://smashed-pumpkin.rotstein.dev/).
 
-- Static HTML/CSS/JS
-- GitHub Pages deployment via GitHub Actions
-- No build step required
+## Local Preview
 
-## Local preview
+The site uses plain HTML, CSS and JavaScript. No build step is needed.
 
 ```bash
-python3 -m http.server 4173
+python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open `http://localhost:4173`.
+Open [localhost:4173](http://localhost:4173/).
 
-## Repository layout
+## Updates
 
-- `index.html` home
-- `downloads.html` install/download page
-- `features.html` feature overview
-- `about.html` project and maintainer info
-- `styles.css` global styles
-- `app.js` theme toggle, reveal effects, copy buttons
-- `images/` website assets and screenshots
-- `.github/workflows/pages.yml` Pages deployment workflow
-- `CNAME` custom domain
+GitHub Pages publishes changes pushed to `main` or `master`. The domain is
+configured in `CNAME`.
 
-## Open-source files
+Screenshots are stored in `images/` and keep the same filenames as the app's
+`data/screenshots/` folder. The home page shows a selection of the current views.
 
-- `LICENSE` (GPL-3.0-or-later)
-- `CONTRIBUTING.md`
+This repository is separate from the app and the Flathub manifest.
 
-## Deployment (GitHub Pages)
+## License
 
-1. Create a new GitHub repository (for example `smashed-website`).
-2. Push this directory as the repository root.
-3. In GitHub: `Settings -> Pages -> Source` and select **GitHub Actions**.
-4. Keep `CNAME` in the repo and set your domain there.
-5. Configure DNS for your domain:
-   - Subdomain: `CNAME` to `<your-user>.github.io`
-   - Apex domain: GitHub Pages A/AAAA records (if needed)
-6. Push to `main` (or `master`) to trigger deployment.
-
-## Downloads behavior
-
-- Linux: shown as Flathub install command
-- Windows: shown as winget install command
-- macOS: direct buttons using latest successful `desktop-builds` workflow artifacts via `nightly.link`
+[GPL-3.0-or-later](LICENSE).
